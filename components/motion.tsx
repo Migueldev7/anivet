@@ -29,48 +29,6 @@ export function Reveal() {
   return null;
 }
 
-/** Moves the specular highlight of the glass under the pointer, and tilts .tilt cards. */
-export function Pointer() {
-  useEffect(() => {
-    if (window.matchMedia("(pointer: coarse)").matches) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let last: HTMLElement | null = null;
-    let frame = 0;
-    const reset = (el: HTMLElement | null) => {
-      if (!el) return;
-      el.style.removeProperty("--rx");
-      el.style.removeProperty("--ry");
-    };
-    const onMove = (e: PointerEvent) => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const el = (e.target as HTMLElement | null)?.closest?.(".glass") as HTMLElement | null;
-        if (el !== last) reset(last);
-        last = el;
-        if (!el) return;
-        const r = el.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width;
-        const y = (e.clientY - r.top) / r.height;
-        el.style.setProperty("--mx", `${x * 100}%`);
-        el.style.setProperty("--my", `${y * 100}%`);
-        if (el.classList.contains("tilt")) {
-          el.style.setProperty("--rx", `${(0.5 - y) * 7}deg`);
-          el.style.setProperty("--ry", `${(x - 0.5) * 9}deg`);
-        }
-      });
-    };
-    const onLeave = () => reset(last);
-    window.addEventListener("pointermove", onMove, { passive: true });
-    document.addEventListener("pointerleave", onLeave);
-    return () => {
-      window.removeEventListener("pointermove", onMove);
-      document.removeEventListener("pointerleave", onLeave);
-      cancelAnimationFrame(frame);
-    };
-  }, []);
-  return null;
-}
-
 /* ───────── Live "open now" status from the published hours (Europe/Lisbon) ───────── */
 type Slot = [number, number];
 const MORNING: Slot = [600, 780];
@@ -117,5 +75,87 @@ export function OpenStatus({ lang }: { lang: "pt" | "en" }) {
       <i />
       {s ? s.text : lang === "pt" ? "Horário publicado" : "Published hours"}
     </div>
+  );
+}
+
+/** Counts a number up when it scrolls into view. */
+export function CountUp({ to, suffix = "", duration = 1600 }: { to: number; suffix?: string; duration?: number }) {
+  const [value, setValue] = useState(0);
+  const [el, setEl] = useState<HTMLSpanElement | null>(null);
+  useEffect(() => {
+    if (!el) return;
+    let raf = 0;
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      io.disconnect();
+      const start = performance.now();
+      const tick = (now: number) => {
+        const p = Math.min(1, (now - start) / duration);
+        setValue(Math.round(to * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [el, to, duration]);
+  return <span ref={setEl}>{value}{suffix}</span>;
+}
+
+/** Moves [data-parallax] elements with the scroll. data-parallax="0.15" = speed. */
+export function Parallax() {
+  const pathname = usePathname();
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-parallax]"));
+    if (!els.length) return;
+    let raf = 0;
+    const update = () => {
+      const vh = window.innerHeight;
+      for (const el of els) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < -200 || r.top > vh + 200) continue;
+        const speed = Number(el.dataset.parallax) || 0.1;
+        const offset = (r.top + r.height / 2 - vh / 2) * -speed;
+        el.style.setProperty("--py", `${offset.toFixed(1)}px`);
+      }
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [pathname]);
+  return null;
+}
+
+/** Weekly hours with today's row highlighted (Europe/Lisbon). */
+export function WeekHours({ lang }: { lang: "pt" | "en" }) {
+  const [today, setToday] = useState<number | null>(null);
+  useEffect(() => {
+    setToday(nowInLisbon().day);
+    const id = setInterval(() => setToday(nowInLisbon().day), 60_000);
+    return () => clearInterval(id);
+  }, []);
+  const names = lang === "pt" ? ["", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"] : ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  return (
+    <ul className="hc-list">
+      {[1, 2, 3, 4, 5, 6].map((d) => (
+        <li key={d} className={d === today ? "today" : undefined}>
+          <span>{names[d]}{d === today ? <em className="tag">{lang === "pt" ? "Hoje" : "Today"}</em> : null}</span>
+          <span>{WEEK[d].map(([a, b]) => `${hh(a)}–${hh(b)}`).join(" · ")}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

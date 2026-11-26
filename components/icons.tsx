@@ -44,3 +44,15 @@ export const Calendar = (p: P) => (
 export const WhatsApp = (p: P) => (
   <svg viewBox="0 0 24 24" fill="currentColor" {...p} aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8zm8.4-18.2A11.8 11.8 0 0 0 1.7 17.8L0 24l6.3-1.7a11.8 11.8 0 0 0 5.7 1.4c6.5 0 11.8-5.3 11.8-11.8 0-3.2-1.2-6.1-3.4-8.3z" /></svg>
 );
+export const Bone = (p: P & { style?: React.CSSProperties }) => (
+  <svg viewBox="0 0 64 32" fill="currentColor" {...p} aria-hidden="true"><path d="M12 4a7 7 0 0 1 6.6 4.7h26.8A7 7 0 1 1 52 16a7 7 0 1 1-6.6 7.3H18.6A7 7 0 1 1 12 16a7 7 0 1 1 0-12z" /></svg>
+);
+export const PawSolid = (p: P & { style?: React.CSSProperties }) => (
+  <svg viewBox="0 0 64 64" fill="currentColor" {...p} aria-hidden="true">
+    <ellipse cx="15" cy="25" rx="6.5" ry="8.5" transform="rotate(-20 15 25)" />
+    <ellipse cx="27" cy="13" rx="6.5" ry="9" />
+    <ellipse cx="41" cy="13" rx="6.5" ry="9" />
+    <ellipse cx="53" cy="25" rx="6.5" ry="8.5" transform="rotate(20 53 25)" />
+    <path d="M34 31c-10 0-18 9.5-18 18 0 6 5 9 10 9 3 0 5.5-2 8-2s5 2 8 2c5 0 10-3 10-9 0-8.5-8-18-18-18z" />
+  </svg>
+);

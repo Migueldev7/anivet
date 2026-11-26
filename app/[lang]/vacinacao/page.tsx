@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BookActions, PageHero } from "@/components/shell";
+import { BookActions, PageHero, Split } from "@/components/shell";
+import { photos } from "@/lib/photos";
 import { type Lang } from "@/lib/site";
 
 function useLang(value: string): Lang {
@@ -32,14 +33,11 @@ export default function Vaccines({ params }: { params: { lang: string } }) {
       ];
   return (
     <>
-      <PageHero
-        kicker={pt ? "Prevenção" : "Prevention"}
-        title={pt ? "Vacinação e *desparasitação*" : "Vaccination and *deworming*"}
-        lead={pt ? "Cães e gatos. O plano é individual e marca-se na consulta." : "Dogs and cats. The plan is individual and set at the visit."}
-      />
-      <section className="wrap">
-        <div className="content glass" data-reveal>
-          <ul className="checks">{points.map((item) => <li key={item}>{item}</li>)}</ul>
+      <PageHero lang={lang} label={pt ? "Prevenção" : "Prevention"} title={pt ? "Vacinação e desparasitação" : "Vaccination and deworming"} lead={pt ? "Cães e gatos. O plano é individual e marca-se na consulta." : "Dogs and cats. The plan is individual and set at the visit."} photo={photos.vaccine} />
+      <section className="wrap page-body">
+        <h2 className="split" data-reveal><Split text={pt ? "Como funciona" : "How it works"} /></h2>
+        <div data-reveal style={{ ["--d" as string]: 1 }}>
+          <ul className="rows single">{points.map((i) => <li key={i}>{i}</li>)}</ul>
           <BookActions lang={lang} />
         </div>
       </section>

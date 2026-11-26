@@ -17,9 +17,10 @@ export default function Terms({ params }: { params: { lang: string } }) {
   const pt = lang === "pt";
   return (
     <>
-      <PageHero kicker="Anivet" title={pt ? "Termos" : "Terms"} />
-      <section className="wrap">
-        <div className="content glass" data-reveal>
+      <PageHero lang={lang} title={pt ? "Termos" : "Terms"} />
+      <section className="wrap page-body">
+        <span />
+        <div data-reveal className="muted">
           <p>
             {pt
               ? "O conteúdo clínico é da Anivet — Consultório Veterinário (Beatriz Aniceto Pereira, Lda). O site é alojado pela Fantastic. Para aceder, rectificar ou apagar dados, escreva para geral@anivet.com.pt."
@@ -28,7 +29,7 @@ export default function Terms({ params }: { params: { lang: string } }) {
           <p>
             {pt ? "Resolução alternativa de litígios de consumo: Centro de Arbitragem de Conflitos de Consumo de Lisboa, Rua dos Douradores, 116, 2.º e 3.º, 1100-207 Lisboa." : "Consumer arbitration: Centro de Arbitragem de Conflitos de Consumo de Lisboa, Rua dos Douradores 116, 1100-207 Lisbon."}
           </p>
-          <p><a href={clinic.complaints} target="_blank" rel="noreferrer">{pt ? "Livro de reclamações" : "Complaints book"}</a></p>
+          <p><a href={clinic.complaints} target="_blank" rel="noreferrer" style={{ color: "var(--ink)", textDecoration: "underline" }}>{pt ? "Livro de reclamações" : "Complaints book"}</a></p>
         </div>
       </section>
     </>

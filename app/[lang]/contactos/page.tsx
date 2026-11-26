@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHero } from "@/components/shell";
 import { OpenStatus } from "@/components/motion";
-import { Mail, Phone, Pin, WhatsApp } from "@/components/icons";
 import { clinic, copy, type Lang } from "@/lib/site";
 
 function useLang(value: string): Lang {
@@ -20,43 +19,25 @@ export default function Contact({ params }: { params: { lang: string } }) {
   const pt = lang === "pt";
   return (
     <>
-      <PageHero
-        kicker={pt ? "Aldeia de Paio Pires" : "Aldeia de Paio Pires"}
-        title={pt ? "Contactos e *urgências*" : "Contact and *emergencies*"}
-        lead={clinic.landmark[lang]}
-      />
-      <section className="wrap contact-grid">
-        <div className="content glass" data-reveal style={{ marginTop: 0 }}>
-          <div className="stack">
-            <a className="contact-line" href={clinic.map} target="_blank" rel="noreferrer">
-              <span className="ico"><Pin /></span>
-              <span><small>{pt ? "Morada" : "Address"}</small><strong>{clinic.address[0]}</strong><br />{clinic.address[1]}</span>
-            </a>
-            {clinic.phones.map((phone) => (
-              <a className="contact-line" key={phone.href} href={phone.href}>
-                <span className="ico"><Phone /></span>
-                <span><small>{pt ? "Telefone" : "Phone"}</small><strong>{phone.label}</strong></span>
-              </a>
-            ))}
-            <a className="contact-line" href={clinic.whatsapp} target="_blank" rel="noreferrer">
-              <span className="ico" style={{ background: "linear-gradient(135deg,#3ee07a,#1fae5b)" }}><WhatsApp /></span>
-              <span><small>WhatsApp</small><strong>960 401 002</strong></span>
-            </a>
-            <a className="contact-line" href={`mailto:${clinic.email}`}>
-              <span className="ico"><Mail /></span>
-              <span><small>Email</small><strong>{clinic.email}</strong></span>
-            </a>
-          </div>
+      <PageHero lang={lang} label="Aldeia de Paio Pires" title={pt ? "Contactos" : "Contact"} lead={clinic.landmark[lang]} />
+      <section className="wrap page-body">
+        <div data-reveal>
+          <ul className="rows">
+            <li><b>{pt ? "Morada" : "Address"}</b><span><a href={clinic.map} target="_blank" rel="noreferrer">{clinic.address[0]}<br />{clinic.address[1]}</a></span></li>
+            {clinic.phones.map((p) => <li key={p.href}><b>{pt ? "Telefone" : "Phone"}</b><span><a href={p.href}>{p.label}</a></span></li>)}
+            <li><b>WhatsApp</b><span><a href={clinic.whatsapp} target="_blank" rel="noreferrer">960 401 002</a></span></li>
+            <li><b>Email</b><span><a href={`mailto:${clinic.email}`}>{clinic.email}</a></span></li>
+          </ul>
         </div>
-        <div className="stack" style={{ gap: 18 }}>
-          <div className="content glass tilt" data-reveal style={{ marginTop: 0, ["--d" as string]: 1 }}>
+        <div data-reveal style={{ ["--d" as string]: 1 }}>
+          <div className="box">
             <OpenStatus lang={lang} />
-            <h2>{t.hoursTitle}</h2>
-            <ul className="checks">{t.hours.map((line) => <li key={line}>{line}</li>)}</ul>
-            <p style={{ marginTop: 14, fontSize: 14, color: "var(--ink-soft)" }}>{t.hoursNote}</p>
+            <h3 style={{ marginTop: 14 }}>{t.hoursTitle}</h3>
+            <ul className="rows single">{t.hours.map((line) => <li key={line}>{line}</li>)}</ul>
+            <p className="note">{t.hoursNote}</p>
           </div>
-          <div className="content glass glass-dark panel" data-reveal style={{ marginTop: 0, ["--d" as string]: 2 }}>
-            <span className="badge">{t.urgentTitle}</span>
+          <div className="box green">
+            <h3>{t.urgentTitle}</h3>
             <p>{t.urgent}</p>
           </div>
         </div>

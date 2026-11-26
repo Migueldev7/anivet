@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Hero, Marquee, Words } from "@/components/shell";
-import { Arrow, Drop, Phone, Scissors, Stetho, Syringe, WhatsApp } from "@/components/icons";
+import { Photo, Split } from "@/components/shell";
+import { CountUp, OpenStatus, WeekHours } from "@/components/motion";
+import { Arrow, Bone, Heart, PawSolid, Phone, WhatsApp } from "@/components/icons";
+import { photos } from "@/lib/photos";
 import { clinic, copy, href, type Lang } from "@/lib/site";
 
 const langs = ["pt", "en"] as const;
@@ -22,111 +25,219 @@ export function generateMetadata({ params }: { params: { lang: string } }): Meta
   return { title: { absolute: lang === "en" ? "Anivet — Veterinary services" : "Anivet — Serviços Veterinários" }, description: t.heroLead };
 }
 
-const ICONS: Record<string, { Icon: (p: { className?: string }) => JSX.Element; g: string; c: string }> = {
-  "/vacinacao": { Icon: Syringe, g: "linear-gradient(135deg,#2bb04b,#11b5a0)", c: "rgba(17,181,160,.6)" },
-  "/cirurgia": { Icon: Scissors, g: "linear-gradient(135deg,#ff9f7a,#e8584a)", c: "rgba(232,88,74,.55)" },
-  "/banhos": { Icon: Drop, g: "linear-gradient(135deg,#7cc8ff,#3b8ff0)", c: "rgba(59,143,240,.55)" },
-  "/clinica": { Icon: Stetho, g: "linear-gradient(135deg,#ffcf5c,#f39c2b)", c: "rgba(243,156,43,.55)" },
-};
+// Cão a dar a pata — vídeo gratuito do Pexels (KoolShooters, id 7682708). Para produção, descarregar para /public/video.
+const PAW_VIDEO = "https://videos.pexels.com/video-files/7682708/7682708-hd_1280_720_25fps.mp4";
 
-const AVATAR = [
-  "linear-gradient(135deg,#1f8f3a,#11b5a0)",
-  "linear-gradient(135deg,#ff9f7a,#e8584a)",
-  "linear-gradient(135deg,#7cc8ff,#3b8ff0)",
-];
+const SERVICE_PHOTO = {
+  "/vacinacao": photos.vaccine,
+  "/cirurgia": photos.exam,
+  "/banhos": photos.groom,
+  "/clinica": photos.cat,
+} as const;
+
 const initials = (name: string) => name.replace(/^(Dra?\.)\s*/, "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("");
+
+/** Headline that rises word by word; words between [brackets] are highlighted. */
+function Rise({ text }: { text: string }) {
+  let hl = false;
+  return (
+    <>
+      {text.split(" ").map((raw, i) => {
+        if (raw.startsWith("[")) hl = true;
+        const word = raw.replace(/[\[\]]/g, "");
+        const cls = hl ? "hl" : undefined;
+        if (raw.endsWith("]")) hl = false;
+        return (
+          <Fragment key={i}>
+            <span className="w"><span className={cls} style={{ ["--i" as string]: i }}>{word}</span></span>{" "}
+          </Fragment>
+        );
+      })}
+    </>
+  );
+}
+
+function PawTrail({ count = 8 }: { count?: number }) {
+  return (
+    <div className="trail" aria-hidden="true">
+      {Array.from({ length: count }, (_, i) => (
+        <PawSolid key={i} style={{ ["--i" as string]: i }} />
+      ))}
+    </div>
+  );
+}
 
 export default function Home({ params }: { params: { lang: string } }) {
   const lang = langOf(params.lang);
   const t = copy(lang);
   const pt = lang === "pt";
+  const numbers = pt
+    ? [
+        { to: 1, suffix: "×", title: "Vacinas, por ano", text: "O reforço anual mantém as vacinas a funcionar." },
+        { to: 4, suffix: "", title: "Meses entre desparasitações", text: "Prevenção interna. Vários parasitas também afectam pessoas." },
+        { to: 30, suffix: "", title: "Dias, protecção externa", text: "Contra pulgas, carraças e mosquitos." },
+      ]
+    : [
+        { to: 1, suffix: "×", title: "Vaccines, per year", text: "A yearly booster keeps vaccines working." },
+        { to: 4, suffix: "", title: "Months between dewormings", text: "Internal prevention. Several parasites also affect people." },
+        { to: 30, suffix: "", title: "Days, external protection", text: "Against fleas, ticks and mosquitoes." },
+      ];
   const marquee = pt
     ? ["Consultas", "Vacinação", "Desparasitação", "Laboratório próprio", "Microchip", "Ecografia", "Castração", "Banhos e tosquias", "Oftalmologia"]
     : ["Consultations", "Vaccines", "Deworming", "In-house lab", "Microchip", "Ultrasound", "Neutering", "Grooming", "Ophthalmology"];
-  const stats = pt
-    ? [
-        { big: "1×", small: "por ano", text: "Reforço das vacinas, para manterem o efeito." },
-        { big: "4", small: "em 4 meses", text: "Desparasitação interna. Vários parasitas também afectam pessoas." },
-        { big: "30", small: "dias", text: "Desparasitação externa contra pulgas, carraças e mosquitos." },
-      ]
-    : [
-        { big: "1×", small: "a year", text: "Vaccine boosters, so they keep working." },
-        { big: "4", small: "months apart", text: "Internal deworming. Several parasites also affect people." },
-        { big: "30", small: "days", text: "External parasite control against fleas, ticks and mosquitoes." },
-      ];
+  const badge = pt ? "ANIVET · DESDE 2000 · CÃES E GATOS · " : "ANIVET · SINCE 2000 · DOGS AND CATS · ";
 
   return (
     <>
-      <Hero lang={lang} />
-      <Marquee items={marquee} />
-
-      <section className="wrap section">
-        <div className="section-head">
-          <Words as="h2" text={pt ? "O que *tratamos*" : "What we *do*"} />
-          <p data-reveal>{t.only}</p>
-        </div>
-        <div className="grid">
-          {t.services.map((item, i) => {
-            const { Icon, g, c } = ICONS[item.href];
-            return (
-              <Link className="card glass tilt" key={item.href} href={href(lang, item.href)} data-reveal style={{ ["--d" as string]: i, ["--g" as string]: g, ["--c" as string]: c }}>
-                <span className="ico"><Icon /></span>
-                <span className="go"><Arrow /></span>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </Link>
-            );
-          })}
-        </div>
+      {/* ───────── Hero ───────── */}
+      <section className="mega">
+          <PawTrail />
+          <Bone className="sticker s-bone" data-parallax="-0.12" />
+          <Heart className="sticker s-heart" />
+          <div className="wrap mega-inner">
+          <div className="mega-copy">
+            <span className="label label-light">{t.heroKicker}</span>
+            <h1 className="rise">
+              <Rise text={pt ? "Cuidamos de quem [te dá a pata.]" : "We care for the ones [who give you their paw.]"} />
+            </h1>
+            <p className="lead lead-light">{t.heroLead}</p>
+            <div className="actions">
+              <a className="btn btn-lime" href="tel:+351960401002"><Phone />{t.call} 960 401 002</a>
+              <a className="btn btn-ghost" href={clinic.whatsapp} target="_blank" rel="noreferrer"><WhatsApp />WhatsApp</a>
+            </div>
+            <div className="mega-status"><OpenStatus lang={lang} /></div>
+          </div>
+          <div className="mega-media">
+            <div className="paw-video">
+              <video src={PAW_VIDEO} autoPlay muted loop playsInline preload="auto" aria-label={pt ? "Cão a dar a pata" : "Dog giving its paw"} />
+            </div>
+            <div className="badge-spin" aria-hidden="true">
+              <svg className="badge-text" viewBox="0 0 200 200">
+                <defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
+                <text><textPath href="#circ">{badge.repeat(2)}</textPath></text>
+              </svg>
+              <PawSolid className="badge-paw" />
+            </div>
+          </div>
+          </div>
       </section>
 
-      <section className="wrap section">
-        <div className="section-head">
-          <Words as="h2" text={pt ? "Prevenir é o *melhor* tratamento" : "Prevention is the *best* treatment"} />
-          <p data-reveal>{pt ? "O plano define-se na primeira consulta e é individual." : "The plan is set at the first visit and is individual."}</p>
+      {/* ───────── Marquee ───────── */}
+      <div className="ticker" aria-hidden="true">
+        <div className="ticker-track">
+          {[...marquee, ...marquee].map((s, i) => (
+            <span key={i}>{s}<PawSolid /></span>
+          ))}
         </div>
-        <div className="stats">
-          {stats.map((s, i) => (
-            <div className="stat glass" key={s.small} data-reveal style={{ ["--d" as string]: i }}>
-              <strong>{s.big}</strong>
-              <small>{s.small}</small>
-              <p>{s.text}</p>
-            </div>
+      </div>
+
+      {/* ───────── Services ───────── */}
+      <section className="wrap section">
+        <div className="head">
+          <div>
+            <span className="label" data-reveal>{pt ? "Serviços" : "Services"}</span>
+            <h2 className="split" data-reveal style={{ ["--d" as string]: 1 }}><Split text={t.servicesTitle} /></h2>
+          </div>
+          <p data-reveal style={{ ["--d" as string]: 2 }}>{pt ? "Cães e gatos, sempre por marcação." : "Dogs and cats, always by appointment."} {t.only}</p>
+        </div>
+        <div className="accordion" data-reveal style={{ ["--d" as string]: 1 }}>
+          {t.services.map((item, i) => (
+            <Link className="acc-card" key={item.href} href={href(lang, item.href)}>
+              <Photo photo={SERVICE_PHOTO[item.href as keyof typeof SERVICE_PHOTO]} lang={lang} sizes="(max-width: 1000px) 100vw, 50vw" />
+              <span className="service-paw"><PawSolid /></span>
+              <div className="acc-body">
+                <span className="acc-num">{String(i + 1).padStart(2, "0")}</span>
+                <h3>{item.title}</h3>
+                <div className="acc-more">
+                  <div>
+                    <p>{item.text}</p>
+                    <span className="acc-go">{pt ? "Saber mais" : "Learn more"}<Arrow /></span>
+                  </div>
+                </div>
+              </div>
+            </Link>
           ))}
         </div>
       </section>
 
-      <section className="wrap section split">
-        <div className="glass panel" data-reveal>
-          <Words as="h2" text={pt ? "Quem vos *recebe*" : "Who you will *meet*"} />
-          <div className="people">
-            {t.core.map((person, i) => (
-              <div className="person glass" key={person.name} data-reveal style={{ ["--d" as string]: i + 1 }}>
-                <span className="avatar" style={{ ["--g" as string]: AVATAR[i % AVATAR.length] }}>{initials(person.name)}</span>
-                <div><strong>{person.name}</strong><span>{person.role}</span></div>
+      {/* ───────── Prevention ───────── */}
+      <section className="section">
+        <div className="green-band">
+          <div className="wrap">
+            <div className="head">
+              <div>
+                <span className="label label-light" data-reveal>{pt ? "Prevenção" : "Prevention"}</span>
+                <h2 className="split" data-reveal style={{ ["--d" as string]: 1 }}><Split text={pt ? "Prevenir é o melhor tratamento." : "Prevention is the best treatment."} /></h2>
               </div>
-            ))}
+              <p data-reveal style={{ ["--d" as string]: 2 }}>{pt ? "O plano é individual e define-se na primeira consulta." : "The plan is individual and set at the first visit."}</p>
+            </div>
+            <div className="numbers">
+              {numbers.map((n, i) => (
+                <div key={n.title} data-reveal style={{ ["--d" as string]: i }}>
+                  <strong><CountUp to={n.to} suffix={n.suffix} /></strong>
+                  <span>{n.title}</span>
+                  <p>{n.text}</p>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-        <div className="glass glass-dark panel" data-reveal style={{ ["--d" as string]: 1 }}>
-          <span className="badge">{t.urgentTitle}</span>
-          <h2>{pt ? "Não fazemos urgências." : "No emergency service."}</h2>
-          <p>{t.urgent}</p>
-          <p className="note">{t.accredited}</p>
-          <p className="note">{clinic.legal} · {pt ? "aberta desde" : "open since"} {clinic.since}</p>
-          <a className="btn btn-glass" href="tel:+351212215823"><Phone />212 215 823</a>
+          <PawSolid className="band-paw" data-parallax="0.18" />
         </div>
       </section>
 
-      <section className="wrap">
-        <div className="cta glass glass-dark" data-reveal>
+      {/* ───────── Banner ───────── */}
+      <section className="wrap section">
+        <Photo photo={photos.golden} lang={lang} className="banner parallax">
+          <figcaption>{pt ? "Os animais são a nossa paixão." : "Animals are our passion."}</figcaption>
+        </Photo>
+      </section>
+
+      {/* ───────── Team + hours ───────── */}
+      <section className="wrap section">
+        <div className="head">
           <div>
-            <h2>{pt ? "Marque a consulta do seu companheiro." : "Book a visit for your companion."}</h2>
-            <p className="lead" style={{ color: "rgba(242,251,243,.8)" }}>{t.bookLead}</p>
+            <span className="label" data-reveal>{pt ? "Equipa e horário" : "Team and hours"}</span>
+            <h2 className="split" data-reveal style={{ ["--d" as string]: 1 }}><Split text={pt ? "Quem vos recebe, e quando." : "Who you'll meet, and when."} /></h2>
+          </div>
+          <p data-reveal style={{ ["--d" as string]: 2 }}>{t.accredited} {pt ? "Atendimento só por marcação." : "By appointment only."}</p>
+        </div>
+        <div className="meet">
+          <div className="team-grid">
+            {t.core.map((p, i) => (
+              <article className={`person-card${i === 0 ? " main" : ""}`} key={p.name} data-reveal style={{ ["--d" as string]: i }}>
+                <PawSolid className="pc-paw" />
+                <span className="avatar">{initials(p.name)}</span>
+                <h3>{p.name}</h3>
+                <p>{p.role}</p>
+              </article>
+            ))}
+            <article className="person-card collab" data-reveal style={{ ["--d" as string]: 3 }}>
+              <span className="mini">{t.collabTitle}</span>
+              <ul>{t.collabs.map((n) => <li key={n}>{n}</li>)}</ul>
+            </article>
+          </div>
+          <aside className="hours-card" data-reveal style={{ ["--d" as string]: 1 }}>
+            <PawSolid className="hc-paw" />
+            <OpenStatus lang={lang} />
+            <h3>{pt ? "Horário" : "Opening hours"}</h3>
+            <WeekHours lang={lang} />
+            <p className="hc-note">{t.hoursNote}</p>
+            <a className="btn btn-lime" href="tel:+351212215823"><Phone />{pt ? "Ligar para marcar" : "Call to book"}</a>
+          </aside>
+        </div>
+      </section>
+
+      {/* ───────── CTA ───────── */}
+      <section className="wrap">
+        <div className="cta" data-reveal>
+          <PawTrail count={6} />
+          <div>
+            <h2 className="split" data-reveal><Split text={pt ? "Marque a consulta do seu animal." : "Book a visit for your pet."} /></h2>
+            <p>{t.bookLead} {t.urgent}</p>
           </div>
           <div className="actions">
-            <a className="btn btn-glass" href="tel:+351960401002"><Phone />960 401 002</a>
-            <a className="btn btn-wa" href={clinic.whatsapp} target="_blank" rel="noreferrer"><WhatsApp />WhatsApp</a>
+            <a className="btn btn-lime" href="tel:+351212215823"><Phone />212 215 823</a>
+            <a className="btn btn-ghost" href={clinic.whatsapp} target="_blank" rel="noreferrer"><WhatsApp />WhatsApp</a>
           </div>
         </div>
       </section>
