@@ -159,3 +159,22 @@ export function WeekHours({ lang }: { lang: "pt" | "en" }) {
     </ul>
   );
 }
+
+/** Background video that only loads/plays while on screen. */
+export function LazyVideo({ src, srcSmall, poster, label }: { src: string; srcSmall?: string; poster?: string; label?: string }) {
+  const [el, setEl] = useState<HTMLVideoElement | null>(null);
+  useEffect(() => {
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        if (!el.src) el.src = srcSmall && window.innerWidth * (window.devicePixelRatio || 1) < 1600 ? srcSmall : src;
+        el.play().catch(() => {});
+      } else {
+        el.pause();
+      }
+    }, { rootMargin: "200px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [el, src, srcSmall]);
+  return <video ref={setEl} poster={poster} muted loop playsInline preload="none" aria-label={label} />;
+}

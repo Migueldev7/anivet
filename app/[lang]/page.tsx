@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Photo, Split } from "@/components/shell";
-import { CountUp, OpenStatus, WeekHours } from "@/components/motion";
+import { CountUp, LazyVideo, OpenStatus, WeekHours } from "@/components/motion";
 import { Arrow, Bone, Heart, PawSolid, Phone, WhatsApp } from "@/components/icons";
 import { photos } from "@/lib/photos";
 import { clinic, copy, href, type Lang } from "@/lib/site";
@@ -27,6 +27,12 @@ export function generateMetadata({ params }: { params: { lang: string } }): Meta
 
 // Cão a dar a pata — vídeo gratuito do Pexels (KoolShooters, id 7682708). Para produção, descarregar para /public/video.
 const PAW_VIDEO = "https://videos.pexels.com/video-files/7682708/7682708-hd_1280_720_25fps.mp4";
+
+// Faixa de cinema — vídeo gratuito do Pexels (id 7515876). Para produção, descarregar para /public/video.
+const CINE_VIDEO = "https://videos.pexels.com/video-files/7515876/7515876-hd_1920_1080_30fps.mp4";
+const CINE_VIDEO_SMALL = "https://videos.pexels.com/video-files/7515876/7515876-hd_1280_720_30fps.mp4";
+const CINE_POSTER = "https://images.pexels.com/videos/7515876/pexels-photo-7515876.jpeg?auto=compress&w=1600";
+const OPENED = new Date("2000-02-07T00:00:00Z");
 
 const SERVICE_PHOTO = {
   "/vacinacao": photos.vaccine,
@@ -71,6 +77,7 @@ export default function Home({ params }: { params: { lang: string } }) {
   const lang = langOf(params.lang);
   const t = copy(lang);
   const pt = lang === "pt";
+  const years = Math.floor((Date.now() - OPENED.getTime()) / (365.25 * 24 * 3600 * 1000));
   const numbers = pt
     ? [
         { to: 1, suffix: "×", title: "Vacinas, por ano", text: "O reforço anual mantém as vacinas a funcionar." },
@@ -185,11 +192,22 @@ export default function Home({ params }: { params: { lang: string } }) {
         </div>
       </section>
 
-      {/* ───────── Banner ───────── */}
-      <section className="wrap section">
-        <Photo photo={photos.golden} lang={lang} className="banner parallax">
-          <figcaption>{pt ? "Os animais são a nossa paixão." : "Animals are our passion."}</figcaption>
-        </Photo>
+      {/* ───────── Cinema band ───────── */}
+      <section className="cine">
+        <LazyVideo src={CINE_VIDEO} srcSmall={CINE_VIDEO_SMALL} poster={CINE_POSTER} label={pt ? "Criança a fazer festas a um golden retriever" : "Child petting a golden retriever"} />
+        <div className="cine-shade" />
+        <PawSolid className="cine-paw" data-parallax="0.2" />
+        <div className="wrap cine-inner">
+          <span className="label label-light" data-reveal>{pt ? "Desde 7 de Fevereiro de 2000" : "Since 7 February 2000"}</span>
+          <h2 className="split" data-reveal style={{ ["--d" as string]: 1 }}><Split text={pt ? "Os animais são a nossa paixão." : "Animals are our passion."} /></h2>
+          <div className="cine-row">
+            <div className="cine-stat" data-reveal style={{ ["--d" as string]: 3 }}>
+              <strong><CountUp to={years} duration={2000} /></strong>
+              <span>{pt ? "anos a cuidar de cães e gatos em Aldeia de Paio Pires" : "years caring for dogs and cats in Aldeia de Paio Pires"}</span>
+            </div>
+            <Link className="btn btn-lime" href={href(lang, "/clinica")} data-reveal style={{ ["--d" as string]: 4 }}>{pt ? "Conhecer a clínica" : "Meet the clinic"}<Arrow /></Link>
+          </div>
+        </div>
       </section>
 
       {/* ───────── Team + hours ───────── */}
