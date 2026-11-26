@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Shell } from "@/components/shell";
+import { PageHero } from "@/components/shell";
+import { OpenStatus } from "@/components/motion";
+import { Phone, WhatsApp } from "@/components/icons";
 import { clinic, copy, type Lang } from "@/lib/site";
 
 function useLang(value: string): Lang {
@@ -15,19 +17,29 @@ export function generateMetadata({ params }: { params: { lang: string } }): Meta
 export default function Book({ params }: { params: { lang: string } }) {
   const lang = useLang(params.lang);
   const t = copy(lang);
+  const pt = lang === "pt";
   return (
-    <Shell lang={lang} path="/marcar">
-      <section className="wrap section">
-        <p className="kicker">Anivet</p>
-        <h1>{t.bookTitle}</h1>
-        <p className="lead">{t.bookLead}</p>
-        <div className="actions">
-          <a className="btn btn-green" href="tel:+351212215823">212 215 823</a>
-          <a className="btn btn-green" href="tel:+351960401002">960 401 002</a>
-          <a className="btn btn-line" href={clinic.whatsapp}>WhatsApp</a>
+    <>
+      <PageHero kicker={pt ? "Só por marcação" : "By appointment only"} title={pt ? "Marcar *consulta*" : "Book a *visit*"} lead={t.bookLead} />
+      <section className="wrap">
+        <div className="content glass" data-reveal>
+          <OpenStatus lang={lang} />
+          <div className="contact-grid" style={{ marginTop: 6 }}>
+            <a className="contact-line" href="tel:+351212215823">
+              <span className="ico"><Phone /></span>
+              <span><small>{pt ? "Rede fixa" : "Landline"}</small><strong>212 215 823</strong></span>
+            </a>
+            <a className="contact-line" href="tel:+351960401002">
+              <span className="ico"><Phone /></span>
+              <span><small>{pt ? "Telemóvel" : "Mobile"}</small><strong>960 401 002</strong></span>
+            </a>
+          </div>
+          <div className="actions">
+            <a className="btn btn-wa" href={clinic.whatsapp} target="_blank" rel="noreferrer"><WhatsApp />{pt ? "Marcar por WhatsApp" : "Book on WhatsApp"}</a>
+          </div>
+          <p style={{ marginTop: 22, color: "var(--ink-soft)" }}>{t.only}</p>
         </div>
-        <p>{t.only}</p>
       </section>
-    </Shell>
+    </>
   );
 }

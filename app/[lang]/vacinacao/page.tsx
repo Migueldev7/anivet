@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Shell } from "@/components/shell";
+import { BookActions, PageHero } from "@/components/shell";
 import { type Lang } from "@/lib/site";
 
 function useLang(value: string): Lang {
@@ -31,13 +31,18 @@ export default function Vaccines({ params }: { params: { lang: string } }) {
         "There is a vaccine for babesiosis and for Lyme disease. For the other tick-fever agents, prevention is the monthly product chosen at the visit.",
       ];
   return (
-    <Shell lang={lang} path="/vacinacao">
-      <section className="wrap section">
-        <p className="kicker">Anivet</p>
-        <h1>{pt ? "Vacinação e desparasitação" : "Vaccination and deworming"}</h1>
-        <p className="lead">{pt ? "Cães e gatos. O plano é individual e marca-se na consulta. Sem preços nesta página." : "Dogs and cats. The plan is individual and set at the visit. No prices on this page."}</p>
-        <ul className="list">{points.map((item) => <li key={item}>{item}</li>)}</ul>
+    <>
+      <PageHero
+        kicker={pt ? "Prevenção" : "Prevention"}
+        title={pt ? "Vacinação e *desparasitação*" : "Vaccination and *deworming*"}
+        lead={pt ? "Cães e gatos. O plano é individual e marca-se na consulta." : "Dogs and cats. The plan is individual and set at the visit."}
+      />
+      <section className="wrap">
+        <div className="content glass" data-reveal>
+          <ul className="checks">{points.map((item) => <li key={item}>{item}</li>)}</ul>
+          <BookActions lang={lang} />
+        </div>
       </section>
-    </Shell>
+    </>
   );
 }

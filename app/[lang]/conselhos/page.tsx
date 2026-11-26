@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Shell } from "@/components/shell";
+import { PageHero } from "@/components/shell";
 import { copy, type Lang } from "@/lib/site";
 
 function useLang(value: string): Lang {
@@ -15,21 +15,25 @@ export function generateMetadata({ params }: { params: { lang: string } }): Meta
 export default function Advice({ params }: { params: { lang: string } }) {
   const lang = useLang(params.lang);
   const t = copy(lang);
+  const pt = lang === "pt";
   return (
-    <Shell lang={lang} path="/conselhos">
-      <section className="wrap section">
-        <p className="kicker">Anivet</p>
-        <h1>{t.adviceTitle}</h1>
-        <p>{lang === "pt" ? "Textos curtos a partir dos conselhos já publicados pela clínica. Não substituem a consulta." : "Short notes from advice the clinic already publishes. They do not replace a visit."}</p>
+    <>
+      <PageHero
+        kicker={pt ? "Para tutores" : "For owners"}
+        title={pt ? "*Conselhos* da clínica" : "*Advice* from the clinic"}
+        lead={pt ? "Textos curtos a partir dos conselhos já publicados pela clínica. Não substituem a consulta." : "Short notes from advice the clinic already publishes. They do not replace a visit."}
+      />
+      <section className="wrap">
         <div className="articles">
-          {t.articles.map((article) => (
-            <article className="article" key={article.title}>
+          {t.articles.map((article, i) => (
+            <article className="article glass tilt" key={article.title} data-reveal style={{ ["--d" as string]: i % 2 }}>
+              <span className="num">{String(i + 1).padStart(2, "0")}</span>
               <h3>{article.title}</h3>
               <p>{article.text}</p>
             </article>
           ))}
         </div>
       </section>
-    </Shell>
+    </>
   );
 }
