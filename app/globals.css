@@ -530,3 +530,20 @@ html, body { overflow-x: clip; }
 .cine-paw { right: auto; left: 24%; top: 12%; width: 140px; height: 140px; color: rgba(198, 243, 107, 0.1); }
 @media (max-width: 640px) { .cine-paw { display: none; } }
 .cine video { object-position: 25% 45%; animation-duration: 22s; }
+
+/* ═════════════════ All services (12 cards in two groups) ═════════════════ */
+.svc { display: grid; gap: clamp(36px, 4vw, 56px); }
+.svc-group-title { display: flex; align-items: center; gap: 12px; font-size: clamp(22px, 2vw, 28px); letter-spacing: -0.025em; margin-bottom: 18px; }
+.svc-group-title svg { width: 26px; height: 26px; color: var(--green); }
+.svc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.svc-card { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 26px 26px 28px; border-radius: var(--radius); background: var(--paper); border: 1px solid transparent; transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease), border-color 0.4s var(--ease); }
+.svc-card:hover { transform: translateY(-5px); border-color: rgba(31, 143, 58, 0.25); box-shadow: 0 28px 50px -30px rgba(12, 58, 31, 0.35); }
+.svc-num { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--green-soft); color: var(--green); font-size: 13px; font-weight: 600; transition: background 0.4s, color 0.4s, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.svc-card:hover .svc-num { background: var(--green); color: #fff; transform: rotate(-10deg) scale(1.08); }
+.svc-card h4 { margin: 8px 0 0; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; }
+.svc-card p { color: var(--muted); font-size: 15px; line-height: 1.6; }
+.svc-more { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 8px; color: var(--green); font-weight: 500; font-size: 15px; }
+.svc-more svg { width: 16px; height: 16px; transition: transform 0.4s var(--ease); }
+.svc-card:hover .svc-more svg { transform: translateX(4px); }
+@media (max-width: 1000px) { .svc-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .svc-grid { grid-template-columns: 1fr; } }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Fragment } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Photo, Split } from "@/components/shell";
+import { Photo, ServiceList, Split } from "@/components/shell";
 import { CountUp, LazyVideo, OpenStatus, WeekHours } from "@/components/motion";
 import { Arrow, Bone, Heart, PawSolid, Phone, WhatsApp } from "@/components/icons";
 import { photos } from "@/lib/photos";
@@ -81,8 +81,8 @@ export default function Home({ params }: { params: { lang: string } }) {
   const numbers = pt
     ? [
         { to: 1, suffix: "×", title: "Vacinas, por ano", text: "O reforço anual mantém as vacinas a funcionar." },
-        { to: 4, suffix: "", title: "Meses entre desparasitações", text: "Prevenção interna. Vários parasitas também afectam pessoas." },
-        { to: 30, suffix: "", title: "Dias, protecção externa", text: "Contra pulgas, carraças e mosquitos." },
+        { to: 4, suffix: "", title: "Meses entre desparasitações", text: "Desparasitação interna, que protege também a família: vários parasitas passam para as pessoas." },
+        { to: 30, suffix: "", title: "Dias, proteção externa", text: "Contra pulgas, carraças e mosquitos." },
       ]
     : [
         { to: 1, suffix: "×", title: "Vaccines, per year", text: "A yearly booster keeps vaccines working." },
@@ -90,8 +90,8 @@ export default function Home({ params }: { params: { lang: string } }) {
         { to: 30, suffix: "", title: "Days, external protection", text: "Against fleas, ticks and mosquitoes." },
       ];
   const marquee = pt
-    ? ["Consultas", "Vacinação", "Desparasitação", "Laboratório próprio", "Microchip", "Ecografia", "Castração", "Banhos e tosquias", "Oftalmologia"]
-    : ["Consultations", "Vaccines", "Deworming", "In-house lab", "Microchip", "Ultrasound", "Neutering", "Grooming", "Ophthalmology"];
+    ? ["Consultas", "Vacinação", "Desparasitação", "Microchip", "Análises clínicas", "Ecografia e radiografia", "Castração", "Banhos e tosquias", "Profilaxia dentária", "Aconselhamento nutricional", "Petshop"]
+    : ["Consultations", "Vaccines", "Deworming", "Microchip", "Lab tests", "Ultrasound and X-ray", "Neutering", "Grooming", "Dental care", "Nutrition advice", "Pet shop"];
   const badge = pt ? "ANIVET · DESDE 2000 · CÃES E GATOS · " : "ANIVET · SINCE 2000 · DOGS AND CATS · ";
 
   return (
@@ -145,7 +145,7 @@ export default function Home({ params }: { params: { lang: string } }) {
             <span className="label" data-reveal>{pt ? "Serviços" : "Services"}</span>
             <h2 className="split" data-reveal style={{ ["--d" as string]: 1 }}><Split text={t.servicesTitle} /></h2>
           </div>
-          <p data-reveal style={{ ["--d" as string]: 2 }}>{pt ? "Cães e gatos, sempre por marcação." : "Dogs and cats, always by appointment."} {t.only}</p>
+          <p data-reveal style={{ ["--d" as string]: 2 }}>{pt ? "Cuidamos de cães e gatos, sempre por marcação." : "We care for dogs and cats, always by appointment."} {t.only}</p>
         </div>
         <div className="accordion" data-reveal style={{ ["--d" as string]: 1 }}>
           {t.services.map((item, i) => (
@@ -167,6 +167,18 @@ export default function Home({ params }: { params: { lang: string } }) {
         </div>
       </section>
 
+      {/* ───────── All services ───────── */}
+      <section className="wrap section">
+        <div className="head">
+          <div>
+            <span className="label" data-reveal>{pt ? "Todos os serviços" : "All services"}</span>
+            <h2 className="split" data-reveal style={{ ["--d" as string]: 1 }}><Split text={t.allServicesTitle} /></h2>
+          </div>
+          <p data-reveal style={{ ["--d" as string]: 2 }}>{t.allServicesLead}</p>
+        </div>
+        <ServiceList lang={lang} groups={t.allServices} />
+      </section>
+
       {/* ───────── Prevention ───────── */}
       <section className="section">
         <div className="green-band">
@@ -176,7 +188,7 @@ export default function Home({ params }: { params: { lang: string } }) {
                 <span className="label label-light" data-reveal>{pt ? "Prevenção" : "Prevention"}</span>
                 <h2 className="split" data-reveal style={{ ["--d" as string]: 1 }}><Split text={pt ? "Prevenir é o melhor tratamento." : "Prevention is the best treatment."} /></h2>
               </div>
-              <p data-reveal style={{ ["--d" as string]: 2 }}>{pt ? "O plano é individual e define-se na primeira consulta." : "The plan is individual and set at the first visit."}</p>
+              <p data-reveal style={{ ["--d" as string]: 2 }}>{pt ? "Cada animal tem o seu plano, que definimos juntos logo na primeira consulta." : "Every pet gets its own plan, which we set together at the first visit."}</p>
             </div>
             <div className="numbers">
               {numbers.map((n, i) => (

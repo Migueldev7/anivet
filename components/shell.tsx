@@ -1,10 +1,10 @@
 import { Fragment } from "react";
 import Link from "next/link";
-import { clinic, copy, href, type Lang } from "@/lib/site";
+import { clinic, copy, href, type Lang, type ServiceGroup } from "@/lib/site";
 import { src, srcSet, type Photo as P } from "@/lib/photos";
 import { Nav } from "@/components/nav";
 import { Parallax, Reveal } from "@/components/motion";
-import { PawSolid, Phone, WhatsApp } from "@/components/icons";
+import { Arrow, PawSolid, Phone, WhatsApp } from "@/components/icons";
 
 export function Shell({ lang, children }: { lang: Lang; children: React.ReactNode }) {
   const t = copy(lang);
@@ -29,6 +29,7 @@ export function Shell({ lang, children }: { lang: Lang; children: React.ReactNod
         <div>
           <h4>Anivet</h4>
           <a href={clinic.facebook} target="_blank" rel="noreferrer">Facebook</a>
+          <a href={clinic.instagram} target="_blank" rel="noreferrer">Instagram</a>
           <a href={clinic.complaints} target="_blank" rel="noreferrer">{pt ? "Livro de reclamações" : "Complaints book"}</a>
           <Link href={href(lang, "/termos")}>{pt ? "Termos" : "Terms"}</Link>
         </div>
@@ -94,3 +95,36 @@ export function BookActions({ lang }: { lang: Lang }) {
 }
 
 export const lang2 = (v: string): Lang => (v === "en" ? "en" : "pt");
+
+/** Every service the clinic offers, in its two groups, with the clinic's own descriptions. */
+export function ServiceList({ lang, groups }: { lang: Lang; groups: ServiceGroup[] }) {
+  const pt = lang === "pt";
+  let n = 0;
+  return (
+    <div className="svc">
+      {groups.map((g) => (
+        <div className="svc-group" key={g.title}>
+          <h3 className="svc-group-title" data-reveal><PawSolid />{g.title}</h3>
+          <div className="svc-grid">
+            {g.items.map((item, i) => {
+              n += 1;
+              const body = (
+                <>
+                  <span className="svc-num">{String(n).padStart(2, "0")}</span>
+                  <h4>{item.title}</h4>
+                  <p>{item.text}</p>
+                  {item.href ? <span className="svc-more">{pt ? "Saber mais" : "Learn more"}<Arrow /></span> : null}
+                </>
+              );
+              return item.href ? (
+                <Link className="svc-card" key={item.title} href={href(lang, item.href)} data-reveal style={{ ["--d" as string]: i % 3 }}>{body}</Link>
+              ) : (
+                <article className="svc-card" key={item.title} data-reveal style={{ ["--d" as string]: i % 3 }}>{body}</article>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}

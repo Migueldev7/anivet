@@ -18,7 +18,7 @@ export default function Advice({ params }: { params: { lang: string } }) {
   const pt = lang === "pt";
   return (
     <>
-      <PageHero lang={lang} label={pt ? "Para tutores" : "For owners"} title={t.adviceTitle} lead={pt ? "Textos curtos a partir dos conselhos já publicados pela clínica. Não substituem a consulta." : "Short notes from advice the clinic already publishes. They do not replace a visit."} />
+      <PageHero lang={lang} label={pt ? "Para tutores" : "For owners"} title={t.adviceTitle} lead={pt ? "Pequenas dicas da nossa equipa para cuidar melhor do seu cão ou gato no dia a dia. Não substituem uma consulta — se tiver dúvidas, fale connosco." : "Short tips from our team to help you care for your dog or cat every day. They don't replace a visit — if in doubt, talk to us."} />
       <section className="wrap">
         <div className="articles">
           {t.articles.map((a, i) => (
