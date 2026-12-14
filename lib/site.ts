@@ -93,7 +93,7 @@ const pt: Copy = {
     { href: "/clinica", title: "Consultas e análises", text: "Medicina interna, análises clínicas, microchip, ecografia e radiografia, para um diagnóstico rápido." },
   ],
   allServicesTitle: "Tudo o que fazemos pelo seu animal",
-  allServicesLead: "Da primeira vacina aos cuidados dos patudos séniores, acompanhamos o seu cão ou gato em todas as fases da vida.",
+  allServicesLead: "Da primeira vacina aos cuidados dos patudos seniores, acompanhamos o seu cão ou gato em todas as fases da vida.",
   allServices: [
     {
       title: "🩺 Serviços Veterinários",
@@ -113,7 +113,7 @@ const pt: Copy = {
         { title: "Venda de Artigos de PetShop", text: "Seleção cuidada de alimentação de qualidade e acessórios recomendados pelos nossos médicos veterinários para o conforto e bem-estar diário." },
         { title: "Profilaxia Dentária", text: "Prevenção e tratamento de problemas orais (limpeza de tártaro), fundamentais para evitar dores, infeções e proteger a saúde geral do seu cão ou gato." },
         { title: "Aconselhamento Nutricional", text: "Orientação personalizada para ajudar a escolher a dieta ideal, tendo em conta a idade, o estilo de vida e necessidades específicas de saúde do seu animal." },
-        { title: "Acompanhamento Pediátrico e Geriátrico", text: "Cuidado especial e carinhoso dedicado aos primeiros meses de vida e aos nossos queridos patudos séniores, garantindo qualidade de vida em todas as idades." },
+        { title: "Acompanhamento Pediátrico e Geriátrico", text: "Cuidado especial e carinhoso dedicado aos primeiros meses de vida e aos nossos queridos patudos seniores, garantindo qualidade de vida em todas as idades." },
         { title: "Serviços Fúnebres", text: "Um apoio sério, respeitoso e profundamente humano num momento tão difícil e sensível de despedida do seu fiel amigo." },
       ],
     },

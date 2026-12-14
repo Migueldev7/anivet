@@ -90,8 +90,8 @@ export default function Home({ params }: { params: { lang: string } }) {
         { to: 30, suffix: "", title: "Days, external protection", text: "Against fleas, ticks and mosquitoes." },
       ];
   const marquee = pt
-    ? ["Consultas", "Vacinação", "Desparasitação", "Microchip", "Análises clínicas", "Ecografia e radiografia", "Castração", "Banhos e tosquias", "Profilaxia dentária", "Aconselhamento nutricional", "Petshop"]
-    : ["Consultations", "Vaccines", "Deworming", "Microchip", "Lab tests", "Ultrasound and X-ray", "Neutering", "Grooming", "Dental care", "Nutrition advice", "Pet shop"];
+    ? ["Consultas", "Vacinação", "Desparasitação", "Microchip", "Análises clínicas", "Consultas de especialidade", "Ecografia e radiografia", "Castração", "Banhos e tosquias", "Profilaxia dentária", "Aconselhamento nutricional", "Petshop", "Pediatria e geriatria", "Serviços fúnebres"]
+    : ["Consultations", "Vaccines", "Deworming", "Microchip", "Lab tests", "Specialist consultations", "Ultrasound and X-ray", "Neutering", "Grooming", "Dental care", "Nutrition advice", "Pet shop", "Puppy, kitten and senior care", "Aftercare and farewell"];
   const badge = pt ? "ANIVET · DESDE 2000 · CÃES E GATOS · " : "ANIVET · SINCE 2000 · DOGS AND CATS · ";
 
   return (
@@ -210,7 +210,7 @@ export default function Home({ params }: { params: { lang: string } }) {
         <div className="cine-shade" />
         <PawSolid className="cine-paw" data-parallax="0.2" />
         <div className="wrap cine-inner">
-          <span className="label label-light" data-reveal>{pt ? "Desde 7 de Fevereiro de 2000" : "Since 7 February 2000"}</span>
+          <span className="label label-light" data-reveal>{pt ? "Desde 7 de fevereiro de 2000" : "Since 7 February 2000"}</span>
           <h2 className="split" data-reveal style={{ ["--d" as string]: 1 }}><Split text={pt ? "Os animais são a nossa paixão." : "Animals are our passion."} /></h2>
           <div className="cine-row">
             <div className="cine-stat" data-reveal style={{ ["--d" as string]: 3 }}>
